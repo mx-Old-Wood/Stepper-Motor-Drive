@@ -129,6 +129,9 @@ Section Cross References
     oled.o(i.OLED_WriteByte) refers to oled.o(.data) for spi_ready
     oled.o(i.OLED_WriteCommand) refers to oled.o(i.OLED_WriteByte) for OLED_WriteByte
     oled.o(i.OLED_WriteData) refers to oled.o(i.OLED_WriteByte) for OLED_WriteByte
+    mt6816.o(i.MT6816_Init) refers to stm32f10x_rcc.o(i.RCC_APB2PeriphClockCmd) for RCC_APB2PeriphClockCmd
+    mt6816.o(i.MT6816_Init) refers to stm32f10x_gpio.o(i.GPIO_PinRemapConfig) for GPIO_PinRemapConfig
+    mt6816.o(i.MT6816_Init) refers to stm32f10x_gpio.o(i.GPIO_Init) for GPIO_Init
     main.o(i.Motor_Safe_Init) refers to stm32f10x_rcc.o(i.RCC_APB2PeriphClockCmd) for RCC_APB2PeriphClockCmd
     main.o(i.Motor_Safe_Init) refers to stm32f10x_gpio.o(i.GPIO_ResetBits) for GPIO_ResetBits
     main.o(i.Motor_Safe_Init) refers to stm32f10x_gpio.o(i.GPIO_Init) for GPIO_Init
@@ -710,8 +713,9 @@ Removing Unused input sections from the image.
     Removing oled.o(i.OLED_ShowBinNum), (70 bytes).
     Removing oled.o(i.OLED_ShowHexNum), (92 bytes).
     Removing oled.o(i.OLED_ShowSignedNum), (110 bytes).
+    Removing mt6816.o(i.MT6816_Init), (120 bytes).
 
-466 unused section(s) (total 18864 bytes) removed from the image.
+467 unused section(s) (total 18984 bytes) removed from the image.
 
 ==============================================================================
 
@@ -727,25 +731,25 @@ Image Symbol Table
     ../clib/angel/boardlib.s                 0x00000000   Number         0  boardshut.o ABSOLUTE
     ../clib/angel/handlers.s                 0x00000000   Number         0  __scatter_zi.o ABSOLUTE
     ../clib/angel/handlers.s                 0x00000000   Number         0  __scatter_copy.o ABSOLUTE
-    ../clib/angel/kernel.s                   0x00000000   Number         0  rtexit.o ABSOLUTE
     ../clib/angel/kernel.s                   0x00000000   Number         0  __rtentry4.o ABSOLUTE
     ../clib/angel/kernel.s                   0x00000000   Number         0  __rtentry2.o ABSOLUTE
     ../clib/angel/kernel.s                   0x00000000   Number         0  __rtentry.o ABSOLUTE
+    ../clib/angel/kernel.s                   0x00000000   Number         0  rtexit.o ABSOLUTE
     ../clib/angel/kernel.s                   0x00000000   Number         0  rtexit2.o ABSOLUTE
     ../clib/angel/rt.s                       0x00000000   Number         0  rt_raise.o ABSOLUTE
     ../clib/angel/scatter.s                  0x00000000   Number         0  __scatter.o ABSOLUTE
     ../clib/angel/startup.s                  0x00000000   Number         0  __main.o ABSOLUTE
     ../clib/angel/sys.s                      0x00000000   Number         0  use_no_semi.o ABSOLUTE
-    ../clib/angel/sys.s                      0x00000000   Number         0  libspace.o ABSOLUTE
     ../clib/angel/sys.s                      0x00000000   Number         0  indicate_semi.o ABSOLUTE
+    ../clib/angel/sys.s                      0x00000000   Number         0  libspace.o ABSOLUTE
     ../clib/angel/sys.s                      0x00000000   Number         0  sys_stackheap_outer.o ABSOLUTE
     ../clib/angel/sysapp.c                   0x00000000   Number         0  sys_wrch.o ABSOLUTE
     ../clib/angel/sysapp.c                   0x00000000   Number         0  sys_exit.o ABSOLUTE
     ../clib/angel/sysapp.c                   0x00000000   Number         0  sys_command.o ABSOLUTE
-    ../clib/armsys.c                         0x00000000   Number         0  no_argv.o ABSOLUTE
-    ../clib/armsys.c                         0x00000000   Number         0  argv_veneer.o ABSOLUTE
-    ../clib/armsys.c                         0x00000000   Number         0  argv_veneer.o ABSOLUTE
     ../clib/armsys.c                         0x00000000   Number         0  _get_argv_nomalloc.o ABSOLUTE
+    ../clib/armsys.c                         0x00000000   Number         0  argv_veneer.o ABSOLUTE
+    ../clib/armsys.c                         0x00000000   Number         0  argv_veneer.o ABSOLUTE
+    ../clib/armsys.c                         0x00000000   Number         0  no_argv.o ABSOLUTE
     ../clib/heapalloc.c                      0x00000000   Number         0  hrguard.o ABSOLUTE
     ../clib/heapaux.c                        0x00000000   Number         0  heapauxi.o ABSOLUTE
     ../clib/libinit.s                        0x00000000   Number         0  libinit.o ABSOLUTE
@@ -761,14 +765,15 @@ Image Symbol Table
     ../clib/signal.c                         0x00000000   Number         0  __raise.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_rtmem_inner.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_exit.o ABSOLUTE
-    ../clib/signal.c                         0x00000000   Number         0  defsig_rtmem_outer.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_rtmem_formal.o ABSOLUTE
+    ../clib/signal.c                         0x00000000   Number         0  defsig_rtmem_outer.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_other.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_segv_inner.o ABSOLUTE
     ../clib/signal.c                         0x00000000   Number         0  defsig_cppl_inner.o ABSOLUTE
     ../clib/signal.s                         0x00000000   Number         0  defsig.o ABSOLUTE
     ../clib/stdlib.c                         0x00000000   Number         0  exit.o ABSOLUTE
     ../fplib/fpinit.s                        0x00000000   Number         0  fpinit.o ABSOLUTE
+    Hardware\MT6816.c                        0x00000000   Number         0  mt6816.o ABSOLUTE
     Hardware\OLED.c                          0x00000000   Number         0  oled.o ABSOLUTE
     Library\misc.c                           0x00000000   Number         0  misc.o ABSOLUTE
     Library\stm32f10x_adc.c                  0x00000000   Number         0  stm32f10x_adc.o ABSOLUTE
@@ -1128,74 +1133,74 @@ Memory Map of the image
     Exec Addr    Load Addr    Size         Type   Attr      Idx    E Section Name        Object
 
     0x0800c000   0x0800c000   0x000000ec   Data   RO            3    RESET               startup_stm32f10x_md.o
-    0x0800c0ec   0x0800c0ec   0x00000008   Code   RO         3457  * !!!main             c_w.l(__main.o)
-    0x0800c0f4   0x0800c0f4   0x00000034   Code   RO         3614    !!!scatter          c_w.l(__scatter.o)
-    0x0800c128   0x0800c128   0x0000001a   Code   RO         3616    !!handler_copy      c_w.l(__scatter_copy.o)
+    0x0800c0ec   0x0800c0ec   0x00000008   Code   RO         3472  * !!!main             c_w.l(__main.o)
+    0x0800c0f4   0x0800c0f4   0x00000034   Code   RO         3629    !!!scatter          c_w.l(__scatter.o)
+    0x0800c128   0x0800c128   0x0000001a   Code   RO         3631    !!handler_copy      c_w.l(__scatter_copy.o)
     0x0800c142   0x0800c142   0x00000002   PAD
-    0x0800c144   0x0800c144   0x0000001c   Code   RO         3618    !!handler_zi        c_w.l(__scatter_zi.o)
-    0x0800c160   0x0800c160   0x00000002   Code   RO         3484    .ARM.Collect$$libinit$$00000000  c_w.l(libinit.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3491    .ARM.Collect$$libinit$$00000002  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3493    .ARM.Collect$$libinit$$00000004  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3496    .ARM.Collect$$libinit$$0000000A  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3498    .ARM.Collect$$libinit$$0000000C  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3500    .ARM.Collect$$libinit$$0000000E  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3503    .ARM.Collect$$libinit$$00000011  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3505    .ARM.Collect$$libinit$$00000013  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3507    .ARM.Collect$$libinit$$00000015  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3509    .ARM.Collect$$libinit$$00000017  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3511    .ARM.Collect$$libinit$$00000019  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3513    .ARM.Collect$$libinit$$0000001B  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3515    .ARM.Collect$$libinit$$0000001D  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3517    .ARM.Collect$$libinit$$0000001F  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3519    .ARM.Collect$$libinit$$00000021  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3521    .ARM.Collect$$libinit$$00000023  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3523    .ARM.Collect$$libinit$$00000025  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3527    .ARM.Collect$$libinit$$0000002C  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3529    .ARM.Collect$$libinit$$0000002E  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3531    .ARM.Collect$$libinit$$00000030  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000000   Code   RO         3533    .ARM.Collect$$libinit$$00000032  c_w.l(libinit2.o)
-    0x0800c162   0x0800c162   0x00000002   Code   RO         3534    .ARM.Collect$$libinit$$00000033  c_w.l(libinit2.o)
-    0x0800c164   0x0800c164   0x00000002   Code   RO         3554    .ARM.Collect$$libshutdown$$00000000  c_w.l(libshutdown.o)
-    0x0800c166   0x0800c166   0x00000000   Code   RO         3567    .ARM.Collect$$libshutdown$$00000002  c_w.l(libshutdown2.o)
-    0x0800c166   0x0800c166   0x00000000   Code   RO         3569    .ARM.Collect$$libshutdown$$00000004  c_w.l(libshutdown2.o)
-    0x0800c166   0x0800c166   0x00000000   Code   RO         3572    .ARM.Collect$$libshutdown$$00000007  c_w.l(libshutdown2.o)
-    0x0800c166   0x0800c166   0x00000000   Code   RO         3575    .ARM.Collect$$libshutdown$$0000000A  c_w.l(libshutdown2.o)
-    0x0800c166   0x0800c166   0x00000000   Code   RO         3577    .ARM.Collect$$libshutdown$$0000000C  c_w.l(libshutdown2.o)
-    0x0800c166   0x0800c166   0x00000000   Code   RO         3580    .ARM.Collect$$libshutdown$$0000000F  c_w.l(libshutdown2.o)
-    0x0800c166   0x0800c166   0x00000002   Code   RO         3581    .ARM.Collect$$libshutdown$$00000010  c_w.l(libshutdown2.o)
-    0x0800c168   0x0800c168   0x00000000   Code   RO         3459    .ARM.Collect$$rtentry$$00000000  c_w.l(__rtentry.o)
-    0x0800c168   0x0800c168   0x00000000   Code   RO         3461    .ARM.Collect$$rtentry$$00000002  c_w.l(__rtentry2.o)
-    0x0800c168   0x0800c168   0x00000006   Code   RO         3473    .ARM.Collect$$rtentry$$00000004  c_w.l(__rtentry4.o)
-    0x0800c16e   0x0800c16e   0x00000000   Code   RO         3463    .ARM.Collect$$rtentry$$00000009  c_w.l(__rtentry2.o)
-    0x0800c16e   0x0800c16e   0x00000004   Code   RO         3464    .ARM.Collect$$rtentry$$0000000A  c_w.l(__rtentry2.o)
-    0x0800c172   0x0800c172   0x00000000   Code   RO         3466    .ARM.Collect$$rtentry$$0000000C  c_w.l(__rtentry2.o)
-    0x0800c172   0x0800c172   0x00000008   Code   RO         3467    .ARM.Collect$$rtentry$$0000000D  c_w.l(__rtentry2.o)
-    0x0800c17a   0x0800c17a   0x00000002   Code   RO         3488    .ARM.Collect$$rtexit$$00000000  c_w.l(rtexit.o)
-    0x0800c17c   0x0800c17c   0x00000000   Code   RO         3536    .ARM.Collect$$rtexit$$00000002  c_w.l(rtexit2.o)
-    0x0800c17c   0x0800c17c   0x00000004   Code   RO         3537    .ARM.Collect$$rtexit$$00000003  c_w.l(rtexit2.o)
-    0x0800c180   0x0800c180   0x00000006   Code   RO         3538    .ARM.Collect$$rtexit$$00000004  c_w.l(rtexit2.o)
+    0x0800c144   0x0800c144   0x0000001c   Code   RO         3633    !!handler_zi        c_w.l(__scatter_zi.o)
+    0x0800c160   0x0800c160   0x00000002   Code   RO         3499    .ARM.Collect$$libinit$$00000000  c_w.l(libinit.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3506    .ARM.Collect$$libinit$$00000002  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3508    .ARM.Collect$$libinit$$00000004  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3511    .ARM.Collect$$libinit$$0000000A  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3513    .ARM.Collect$$libinit$$0000000C  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3515    .ARM.Collect$$libinit$$0000000E  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3518    .ARM.Collect$$libinit$$00000011  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3520    .ARM.Collect$$libinit$$00000013  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3522    .ARM.Collect$$libinit$$00000015  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3524    .ARM.Collect$$libinit$$00000017  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3526    .ARM.Collect$$libinit$$00000019  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3528    .ARM.Collect$$libinit$$0000001B  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3530    .ARM.Collect$$libinit$$0000001D  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3532    .ARM.Collect$$libinit$$0000001F  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3534    .ARM.Collect$$libinit$$00000021  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3536    .ARM.Collect$$libinit$$00000023  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3538    .ARM.Collect$$libinit$$00000025  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3542    .ARM.Collect$$libinit$$0000002C  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3544    .ARM.Collect$$libinit$$0000002E  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3546    .ARM.Collect$$libinit$$00000030  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000000   Code   RO         3548    .ARM.Collect$$libinit$$00000032  c_w.l(libinit2.o)
+    0x0800c162   0x0800c162   0x00000002   Code   RO         3549    .ARM.Collect$$libinit$$00000033  c_w.l(libinit2.o)
+    0x0800c164   0x0800c164   0x00000002   Code   RO         3569    .ARM.Collect$$libshutdown$$00000000  c_w.l(libshutdown.o)
+    0x0800c166   0x0800c166   0x00000000   Code   RO         3582    .ARM.Collect$$libshutdown$$00000002  c_w.l(libshutdown2.o)
+    0x0800c166   0x0800c166   0x00000000   Code   RO         3584    .ARM.Collect$$libshutdown$$00000004  c_w.l(libshutdown2.o)
+    0x0800c166   0x0800c166   0x00000000   Code   RO         3587    .ARM.Collect$$libshutdown$$00000007  c_w.l(libshutdown2.o)
+    0x0800c166   0x0800c166   0x00000000   Code   RO         3590    .ARM.Collect$$libshutdown$$0000000A  c_w.l(libshutdown2.o)
+    0x0800c166   0x0800c166   0x00000000   Code   RO         3592    .ARM.Collect$$libshutdown$$0000000C  c_w.l(libshutdown2.o)
+    0x0800c166   0x0800c166   0x00000000   Code   RO         3595    .ARM.Collect$$libshutdown$$0000000F  c_w.l(libshutdown2.o)
+    0x0800c166   0x0800c166   0x00000002   Code   RO         3596    .ARM.Collect$$libshutdown$$00000010  c_w.l(libshutdown2.o)
+    0x0800c168   0x0800c168   0x00000000   Code   RO         3474    .ARM.Collect$$rtentry$$00000000  c_w.l(__rtentry.o)
+    0x0800c168   0x0800c168   0x00000000   Code   RO         3476    .ARM.Collect$$rtentry$$00000002  c_w.l(__rtentry2.o)
+    0x0800c168   0x0800c168   0x00000006   Code   RO         3488    .ARM.Collect$$rtentry$$00000004  c_w.l(__rtentry4.o)
+    0x0800c16e   0x0800c16e   0x00000000   Code   RO         3478    .ARM.Collect$$rtentry$$00000009  c_w.l(__rtentry2.o)
+    0x0800c16e   0x0800c16e   0x00000004   Code   RO         3479    .ARM.Collect$$rtentry$$0000000A  c_w.l(__rtentry2.o)
+    0x0800c172   0x0800c172   0x00000000   Code   RO         3481    .ARM.Collect$$rtentry$$0000000C  c_w.l(__rtentry2.o)
+    0x0800c172   0x0800c172   0x00000008   Code   RO         3482    .ARM.Collect$$rtentry$$0000000D  c_w.l(__rtentry2.o)
+    0x0800c17a   0x0800c17a   0x00000002   Code   RO         3503    .ARM.Collect$$rtexit$$00000000  c_w.l(rtexit.o)
+    0x0800c17c   0x0800c17c   0x00000000   Code   RO         3551    .ARM.Collect$$rtexit$$00000002  c_w.l(rtexit2.o)
+    0x0800c17c   0x0800c17c   0x00000004   Code   RO         3552    .ARM.Collect$$rtexit$$00000003  c_w.l(rtexit2.o)
+    0x0800c180   0x0800c180   0x00000006   Code   RO         3553    .ARM.Collect$$rtexit$$00000004  c_w.l(rtexit2.o)
     0x0800c186   0x0800c186   0x00000002   PAD
     0x0800c188   0x0800c188   0x00000040   Code   RO            4    .text               startup_stm32f10x_md.o
-    0x0800c1c8   0x0800c1c8   0x00000006   Code   RO         3455    .text               c_w.l(heapauxi.o)
-    0x0800c1ce   0x0800c1ce   0x0000004a   Code   RO         3475    .text               c_w.l(sys_stackheap_outer.o)
-    0x0800c218   0x0800c218   0x00000012   Code   RO         3477    .text               c_w.l(exit.o)
+    0x0800c1c8   0x0800c1c8   0x00000006   Code   RO         3470    .text               c_w.l(heapauxi.o)
+    0x0800c1ce   0x0800c1ce   0x0000004a   Code   RO         3490    .text               c_w.l(sys_stackheap_outer.o)
+    0x0800c218   0x0800c218   0x00000012   Code   RO         3492    .text               c_w.l(exit.o)
     0x0800c22a   0x0800c22a   0x00000002   PAD
-    0x0800c22c   0x0800c22c   0x00000008   Code   RO         3485    .text               c_w.l(libspace.o)
-    0x0800c234   0x0800c234   0x0000000c   Code   RO         3546    .text               c_w.l(sys_exit.o)
-    0x0800c240   0x0800c240   0x00000002   Code   RO         3557    .text               c_w.l(use_no_semi.o)
-    0x0800c242   0x0800c242   0x00000000   Code   RO         3559    .text               c_w.l(indicate_semi.o)
-    0x0800c242   0x0800c242   0x00000004   Code   RO         3390    i.BusFault_Handler  stm32f10x_it.o
-    0x0800c246   0x0800c246   0x00000002   Code   RO         3391    i.DebugMon_Handler  stm32f10x_it.o
+    0x0800c22c   0x0800c22c   0x00000008   Code   RO         3500    .text               c_w.l(libspace.o)
+    0x0800c234   0x0800c234   0x0000000c   Code   RO         3561    .text               c_w.l(sys_exit.o)
+    0x0800c240   0x0800c240   0x00000002   Code   RO         3572    .text               c_w.l(use_no_semi.o)
+    0x0800c242   0x0800c242   0x00000000   Code   RO         3574    .text               c_w.l(indicate_semi.o)
+    0x0800c242   0x0800c242   0x00000004   Code   RO         3405    i.BusFault_Handler  stm32f10x_it.o
+    0x0800c246   0x0800c246   0x00000002   Code   RO         3406    i.DebugMon_Handler  stm32f10x_it.o
     0x0800c248   0x0800c248   0x00000018   Code   RO         3196    i.Delay_ms          delay.o
     0x0800c260   0x0800c260   0x00000116   Code   RO         1347    i.GPIO_Init         stm32f10x_gpio.o
     0x0800c376   0x0800c376   0x00000004   Code   RO         1354    i.GPIO_ResetBits    stm32f10x_gpio.o
     0x0800c37a   0x0800c37a   0x00000004   Code   RO         1355    i.GPIO_SetBits      stm32f10x_gpio.o
     0x0800c37e   0x0800c37e   0x0000000a   Code   RO         1358    i.GPIO_WriteBit     stm32f10x_gpio.o
     0x0800c388   0x0800c388   0x0000000c   Code   RO         3197    i.GetTick           delay.o
-    0x0800c394   0x0800c394   0x00000004   Code   RO         3392    i.HardFault_Handler  stm32f10x_it.o
-    0x0800c398   0x0800c398   0x00000004   Code   RO         3393    i.MemManage_Handler  stm32f10x_it.o
-    0x0800c39c   0x0800c39c   0x00000054   Code   RO         3370    i.Motor_Safe_Init   main.o
-    0x0800c3f0   0x0800c3f0   0x00000002   Code   RO         3394    i.NMI_Handler       stm32f10x_it.o
+    0x0800c394   0x0800c394   0x00000004   Code   RO         3407    i.HardFault_Handler  stm32f10x_it.o
+    0x0800c398   0x0800c398   0x00000004   Code   RO         3408    i.MemManage_Handler  stm32f10x_it.o
+    0x0800c39c   0x0800c39c   0x00000054   Code   RO         3385    i.Motor_Safe_Init   main.o
+    0x0800c3f0   0x0800c3f0   0x00000002   Code   RO         3409    i.NMI_Handler       stm32f10x_it.o
     0x0800c3f2   0x0800c3f2   0x00000002   PAD
     0x0800c3f4   0x0800c3f4   0x00000014   Code   RO          138    i.NVIC_PriorityGroupConfig  misc.o
     0x0800c408   0x0800c408   0x00000028   Code   RO         3198    i.NVIC_SetPriority  delay.o
@@ -1213,7 +1218,7 @@ Memory Map of the image
     0x0800c714   0x0800c714   0x0000007c   Code   RO         3282    i.OLED_WriteByte    oled.o
     0x0800c790   0x0800c790   0x0000000e   Code   RO         3283    i.OLED_WriteCommand  oled.o
     0x0800c79e   0x0800c79e   0x0000000e   Code   RO         3284    i.OLED_WriteData    oled.o
-    0x0800c7ac   0x0800c7ac   0x00000002   Code   RO         3395    i.PendSV_Handler    stm32f10x_it.o
+    0x0800c7ac   0x0800c7ac   0x00000002   Code   RO         3410    i.PendSV_Handler    stm32f10x_it.o
     0x0800c7ae   0x0800c7ae   0x00000002   PAD
     0x0800c7b0   0x0800c7b0   0x00000020   Code   RO         1775    i.RCC_APB1PeriphClockCmd  stm32f10x_rcc.o
     0x0800c7d0   0x0800c7d0   0x00000020   Code   RO         1776    i.RCC_APB1PeriphResetCmd  stm32f10x_rcc.o
@@ -1225,18 +1230,18 @@ Memory Map of the image
     0x0800c8b2   0x0800c8b2   0x00000004   Code   RO         2275    i.SPI_I2S_SendData  stm32f10x_spi.o
     0x0800c8b6   0x0800c8b6   0x0000003c   Code   RO         2276    i.SPI_Init          stm32f10x_spi.o
     0x0800c8f2   0x0800c8f2   0x00000018   Code   RO         2279    i.SPI_StructInit    stm32f10x_spi.o
-    0x0800c90a   0x0800c90a   0x00000002   Code   RO         3396    i.SVC_Handler       stm32f10x_it.o
+    0x0800c90a   0x0800c90a   0x00000002   Code   RO         3411    i.SVC_Handler       stm32f10x_it.o
     0x0800c90c   0x0800c90c   0x00000008   Code   RO           24    i.SetSysClock       system_stm32f10x.o
     0x0800c914   0x0800c914   0x000000e0   Code   RO           25    i.SetSysClockTo72   system_stm32f10x.o
-    0x0800c9f4   0x0800c9f4   0x00000008   Code   RO         3397    i.SysTick_Handler   stm32f10x_it.o
+    0x0800c9f4   0x0800c9f4   0x00000008   Code   RO         3412    i.SysTick_Handler   stm32f10x_it.o
     0x0800c9fc   0x0800c9fc   0x000000ac   Code   RO           26    i.SystemCoreClockUpdate  system_stm32f10x.o
     0x0800caa8   0x0800caa8   0x00000060   Code   RO           27    i.SystemInit        system_stm32f10x.o
     0x0800cb08   0x0800cb08   0x00000064   Code   RO         3199    i.System_Tick_Init  delay.o
     0x0800cb6c   0x0800cb6c   0x00000028   Code   RO         3200    i.System_Tick_Update  delay.o
-    0x0800cb94   0x0800cb94   0x00000004   Code   RO         3398    i.UsageFault_Handler  stm32f10x_it.o
-    0x0800cb98   0x0800cb98   0x00000070   Code   RO         3371    i.main              main.o
+    0x0800cb94   0x0800cb94   0x00000004   Code   RO         3413    i.UsageFault_Handler  stm32f10x_it.o
+    0x0800cb98   0x0800cb98   0x00000070   Code   RO         3386    i.main              main.o
     0x0800cc08   0x0800cc08   0x000005f0   Data   RO         3285    .constdata          oled.o
-    0x0800d1f8   0x0800d1f8   0x00000020   Data   RO         3612    Region$$Table       anon$$obj.o
+    0x0800d1f8   0x0800d1f8   0x00000020   Data   RO         3627    Region$$Table       anon$$obj.o
 
 
     Execution Region RW_IRAM1 (Exec base: 0x20000000, Load base: 0x0800d218, Size: 0x00000680, Max: 0x00004f00, ABSOLUTE)
@@ -1247,7 +1252,7 @@ Memory Map of the image
     0x20000014   0x0800d22c   0x00000006   Data   RW         3201    .data               delay.o
     0x2000001a   0x0800d232   0x00000001   Data   RW         3286    .data               oled.o
     0x2000001b   0x0800d233   0x00000001   PAD
-    0x2000001c        -       0x00000060   Zero   RW         3486    .bss                c_w.l(libspace.o)
+    0x2000001c        -       0x00000060   Zero   RW         3501    .bss                c_w.l(libspace.o)
     0x2000007c   0x0800d233   0x00000004   PAD
     0x20000080        -       0x00000200   Zero   RW            2    HEAP                startup_stm32f10x_md.o
     0x20000280        -       0x00000400   Zero   RW            1    STACK               startup_stm32f10x_md.o

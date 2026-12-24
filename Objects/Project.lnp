@@ -28,6 +28,7 @@
 ".\objects\delay.o"
 ".\objects\sys.o"
 ".\objects\oled.o"
+".\objects\mt6816.o"
 ".\objects\main.o"
 ".\objects\stm32f10x_it.o"
 --strict --scatter ".\Objects\Project.sct"

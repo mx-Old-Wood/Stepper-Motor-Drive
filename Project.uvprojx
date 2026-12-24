@@ -695,6 +695,16 @@
               <FileType>5</FileType>
               <FilePath>.\Hardware\OLED_Font.h</FilePath>
             </File>
+            <File>
+              <FileName>MT6816.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Hardware\MT6816.c</FilePath>
+            </File>
+            <File>
+              <FileName>MT6816.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Hardware\MT6816.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

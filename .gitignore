@@ -38,6 +38,7 @@ vscode_build_log.txt
 
 # Temporary and operating-system files
 *.bak
+*.Bak
 *.tmp
 *.swp
 *.swo
@@ -48,3 +49,4 @@ JLinkLog.txt
 
 # Local documentation (not pushed)
 docs/
+*.html
