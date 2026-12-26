@@ -17,13 +17,18 @@
 #define MT6816_SPI_REMAP    GPIO_Remap_SPI1             // SPI1重映射到PB3/PB4/PB5
 #define MT6816_SWJ_REMAP    GPIO_Remap_SWJ_JTAGDisable  // 关闭JTAG释放PB3/PB4/PA15，保留SWD
 
+#define MT6816_SPI_TIMEOUT  128                         // 轮询次数上限
+
 typedef struct
 {
     uint16_t raw_data;                          // SPI原始数据
     uint16_t angle;                             // 14位机械角度
-    uint16_t parity_ok;                         // 奇偶校验
-    uint16_t no_mag;                            // 磁场异常
+    uint8_t parity_ok;                          // 奇偶校验
+    uint8_t no_mag;                             // 磁场异常
     uint32_t error_count;                       // 错误统计
-} MT6816_Data;
+} MT6816_DATA;
+
+void MT6816_Init(void);
+uint8_t MT6816_ReadAngle(MT6816_DATA *Encoder);
 
 #endif
