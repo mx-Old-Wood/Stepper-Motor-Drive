@@ -2,6 +2,9 @@
 #include "OLED.h"
 #include "OLED_Font.h"
 #include "Delay.h"
+#include <stdarg.h>
+#include <stdio.h>
+#include <string.h>
 
 // XDrive H1.1，SSD1306 128x32。PB13 为 SCK，PB15 为 MOSI。
 #define OLED_DC   GPIO_Pin_8
@@ -9,6 +12,11 @@
 #define OLED_CS   GPIO_Pin_10
 
 static uint8_t spi_ready;
+
+// 每页高 8 像素。显存保存像素，允许不同字号共用一页。
+#define OLED_PAGES  (OLED_HEIGHT / 8U)
+static uint8_t display_buf[OLED_PAGES][OLED_WIDTH];
+static uint8_t dirty_begin[OLED_PAGES], dirty_end[OLED_PAGES];
 
 static void OLED_SPI_Init(void)
 {
@@ -71,180 +79,281 @@ static void OLED_WriteData(uint8_t data)
     OLED_WriteByte(Bit_SET, data);
 }
 
-/**
-  * @brief  OLED设置光标位置
-  * @param  Y 以左上角为原点，向下方向的坐标，范围：0~3
-  * @param  X 以左上角为原点，向右方向的坐标，范围：0~127
-  * @retval 无
-  */
-void OLED_SetCursor(uint8_t Y, uint8_t X)
+static void OLED_SetCursor(uint8_t Page, uint8_t X)
 {
-	OLED_WriteCommand(0xB0 | Y);					//设置Y位置
-	OLED_WriteCommand(0x10 | ((X & 0xF0) >> 4));	//设置X位置高4位
-	OLED_WriteCommand(0x00 | (X & 0x0F));			//设置X位置低4位
+    OLED_WriteCommand(0xB0 | Page);
+    OLED_WriteCommand(0x10 | (X >> 4));
+    OLED_WriteCommand(X & 0x0F);
 }
 
-/**
-  * @brief  OLED清屏
-  * @param  无
-  * @retval 无
-  */
+// 每页只发送发生变化的区间 [begin, end)，读数不变时无需写 SPI。
+void OLED_Update(void)
+{
+    for (uint8_t page = 0; page < OLED_PAGES && spi_ready; ++page)
+    {
+        if (dirty_begin[page] >= dirty_end[page]) continue;
+        OLED_SetCursor(page, dirty_begin[page]);
+        for (uint8_t x = dirty_begin[page]; x < dirty_end[page] && spi_ready; ++x)
+            OLED_WriteData(display_buf[page][x]);
+
+        dirty_begin[page] = OLED_WIDTH;
+        dirty_end[page] = 0;
+    }
+}
+
 void OLED_Clear(void)
-{  
-	uint8_t i, j;
-	for (j = 0; j < 4; j++)
-	{
-		OLED_SetCursor(j, 0);
-		for(i = 0; i < 128; i++)
-		{
-			OLED_WriteData(0x00);
-		}
-	}
-}
-
-/**
-  * @brief  OLED显示一个字符
-  * @param  Line 行位置，范围：1~2
-  * @param  Column 列位置，范围：1~16
-  * @param  Char 要显示的一个字符，范围：ASCII可见字符
-  * @retval 无
-  */
-void OLED_ShowChar(uint8_t Line, uint8_t Column, char Char)
-{      	
-	uint8_t i;
-	if (Line < 1 || Line > 2 || Column < 1 || Column > 16) return;
-	if (Char < ' ' || Char > '~') Char = '?';
-	OLED_SetCursor((Line - 1) * 2, (Column - 1) * 8);		//设置光标位置在上半部分
-	for (i = 0; i < 8; i++)
-	{
-		OLED_WriteData(OLED_F8x16[Char - ' '][i]);			//显示上半部分内容
-	}
-	OLED_SetCursor((Line - 1) * 2 + 1, (Column - 1) * 8);	//设置光标位置在下半部分
-	for (i = 0; i < 8; i++)
-	{
-		OLED_WriteData(OLED_F8x16[Char - ' '][i + 8]);		//显示下半部分内容
-	}
-}
-
-/**
-  * @brief  OLED显示字符串
-  * @param  Line 起始行位置，范围：1~2
-  * @param  Column 起始列位置，范围：1~16
-  * @param  String 要显示的字符串，范围：ASCII可见字符
-  * @retval 无
-  */
-void OLED_ShowString(uint8_t Line, uint8_t Column, const char *String)
 {
-	uint8_t i;
-	for (i = 0; Column + i <= 16 && String[i] != '\0'; i++)
-	{
-		OLED_ShowChar(Line, Column + i, String[i]);
-	}
+    memset(display_buf, 0, sizeof(display_buf));
+    memset(dirty_begin, 0, sizeof(dirty_begin));
+    memset(dirty_end, OLED_WIDTH, sizeof(dirty_end));
 }
 
-/**
-  * @brief  OLED次方函数
-  * @retval 返回值等于X的Y次方
-  */
-uint32_t OLED_Pow(uint32_t X, uint32_t Y)
+// 写入一列像素，最低位在最上方。Y 可以不对齐到 8 的倍数。
+// 每次只覆盖当前页内属于该列的部分，保留上下相邻内容。
+static void OLED_WriteColumn(uint8_t X, uint8_t Y, uint8_t Height, uint16_t Bits)
 {
-	uint32_t Result = 1;
-	while (Y--)
-	{
-		Result *= X;
-	}
-	return Result;
+    while (Height)
+    {
+        uint8_t page = Y / 8;
+        uint8_t shift = Y % 8;
+        uint8_t count = 8 - shift;
+        if (count > Height) count = Height;
+
+        uint8_t mask = ((1U << count) - 1U) << shift;
+        uint8_t old = display_buf[page][X];
+        uint8_t value = (old & ~mask) | ((Bits << shift) & mask);
+        if (old != value)
+        {
+            display_buf[page][X] = value;
+            if (X < dirty_begin[page]) dirty_begin[page] = X;
+            if (X >= dirty_end[page]) dirty_end[page] = X + 1;
+        }
+        Y += count;
+        Height -= count;
+        Bits >>= count;
+    }
 }
 
-/**
-  * @brief  OLED显示数字（十进制，正数）
-  * @param  Line 起始行位置，范围：1~2
-  * @param  Column 起始列位置，范围：1~16
-  * @param  Number 要显示的数字，范围：0~4294967295
-  * @param  Length 要显示数字的长度，范围：1~10
-  * @retval 无
-  */
-void OLED_ShowNum(uint8_t Line, uint8_t Column, uint32_t Number, uint8_t Length)
+void OLED_ClearArea(uint8_t X, uint8_t Y, uint8_t Width, uint8_t Height)
 {
-	if (Length > 10) return;
-	uint8_t i;
-	for (i = 0; i < Length; i++)							
-	{
-		OLED_ShowChar(Line, Column + i, Number / OLED_Pow(10, Length - i - 1) % 10 + '0');
-	}
+    if (X >= OLED_WIDTH || Y >= OLED_HEIGHT) return;
+    if (X + Width > OLED_WIDTH) Width = OLED_WIDTH - X;
+    if (Y + Height > OLED_HEIGHT) Height = OLED_HEIGHT - Y;
+    for (uint8_t i = 0; i < Width; ++i)
+        OLED_WriteColumn(X + i, Y, Height, 0);
 }
 
-/**
-  * @brief  OLED显示数字（十进制，带符号数）
-  * @param  Line 起始行位置，范围：1~2
-  * @param  Column 起始列位置，范围：1~16
-  * @param  Number 要显示的数字，范围：-2147483648~2147483647
-  * @param  Length 要显示数字的长度，范围：1~10
-  * @retval 无
-  */
-void OLED_ShowSignedNum(uint8_t Line, uint8_t Column, int32_t Number, uint8_t Length)
+static uint8_t OLED_FontHeight(uint8_t FontSize)
 {
-	if (Length > 10) return;
-	uint8_t i;
-	uint32_t Number1;
-	if (Number >= 0)
-	{
-		OLED_ShowChar(Line, Column, '+');
-		Number1 = Number;
-	}
-	else
-	{
-		OLED_ShowChar(Line, Column, '-');
-		Number1 = 0U - (uint32_t)Number;
-	}
-	for (i = 0; i < Length; i++)							
-	{
-		OLED_ShowChar(Line, Column + i + 1, Number1 / OLED_Pow(10, Length - i - 1) % 10 + '0');
-	}
+    if (FontSize == OLED_6X8) return 8;
+    if (FontSize == OLED_8X16) return 16;
+    return 0;
 }
 
-/**
-  * @brief  OLED显示数字（十六进制，正数）
-  * @param  Line 起始行位置，范围：1~2
-  * @param  Column 起始列位置，范围：1~16
-  * @param  Number 要显示的数字，范围：0~0xFFFFFFFF
-  * @param  Length 要显示数字的长度，范围：1~8
-  * @retval 无
-  */
-void OLED_ShowHexNum(uint8_t Line, uint8_t Column, uint32_t Number, uint8_t Length)
+void OLED_ClearLine(uint8_t Y, uint8_t FontSize)
 {
-	uint8_t i, SingleNumber;
-	if (Length > 8) return;
-	for (i = 0; i < Length; i++)							
-	{
-		SingleNumber = Number / OLED_Pow(16, Length - i - 1) % 16;
-		if (SingleNumber < 10)
-		{
-			OLED_ShowChar(Line, Column + i, SingleNumber + '0');
-		}
-		else
-		{
-			OLED_ShowChar(Line, Column + i, SingleNumber - 10 + 'A');
-		}
-	}
+    OLED_ClearArea(0, Y, OLED_WIDTH, OLED_FontHeight(FontSize));
 }
 
-/**
-  * @brief  OLED显示数字（二进制，正数）
-  * @param  Line 起始行位置，范围：1~2
-  * @param  Column 起始列位置，范围：1~16
-  * @param  Number 要显示的数字，范围：0~1111 1111 1111 1111
-  * @param  Length 要显示数字的长度，范围：1~16
-  * @retval 无
-  */
-void OLED_ShowBinNum(uint8_t Line, uint8_t Column, uint32_t Number, uint8_t Length)
+static uint8_t OLED_Fits(uint8_t X, uint8_t Y, uint8_t Length, uint8_t FontSize)
 {
-	if (Length > 16) return;
-	uint8_t i;
-	for (i = 0; i < Length; i++)							
-	{
-		OLED_ShowChar(Line, Column + i, Number / OLED_Pow(2, Length - i - 1) % 2 + '0');
-	}
+    uint8_t height = OLED_FontHeight(FontSize);
+    uint16_t end_x = X + Length * FontSize;
+    return height && Length && end_x <= OLED_WIDTH && Y + height <= OLED_HEIGHT;
+}
+
+static void OLED_DrawGlyph(uint8_t X, uint8_t Y, const uint8_t *Glyph, uint8_t FontSize)
+{
+    if (!OLED_Fits(X, Y, 1, FontSize)) return;
+    for (uint8_t i = 0; i < FontSize; ++i)
+    {
+        uint16_t bits = Glyph[i];
+        if (FontSize == OLED_8X16) bits |= (uint16_t)Glyph[i + 8] << 8;
+        OLED_WriteColumn(X + i, Y, OLED_FontHeight(FontSize), bits);
+    }
+}
+
+void OLED_ShowChar(uint8_t X, uint8_t Y, char Char, uint8_t FontSize)
+{
+    if (Char < ' ' || Char > '~') Char = '?';
+    const uint8_t *glyph = FontSize == OLED_6X8 ? OLED_F6x8[Char - ' '] : OLED_F8x16[Char - ' '];
+    OLED_DrawGlyph(X, Y, glyph, FontSize);
+}
+
+void OLED_ShowDegree(uint8_t X, uint8_t Y, uint8_t FontSize)
+{
+    static const uint8_t small[6] = {0x06, 0x09, 0x09, 0x06, 0x00, 0x00};
+    static const uint8_t large[16] = {0x00, 0x0C, 0x12, 0x12, 0x0C};
+    OLED_DrawGlyph(X, Y, FontSize == OLED_6X8 ? small : large, FontSize);
+}
+
+void OLED_ShowString(uint8_t X, uint8_t Y, const char *String, uint8_t FontSize)
+{
+    if (!String || !OLED_Fits(X, Y, 1, FontSize)) return;
+    uint8_t start = X;
+    uint8_t height = OLED_FontHeight(FontSize);
+    while (*String)
+    {
+        char ch = *String++;
+        if (ch == '\n' || X + FontSize > OLED_WIDTH)
+        {
+            X = start;
+            Y += height;
+            if (Y + height > OLED_HEIGHT) break;
+            if (ch == '\n') continue;
+        }
+        OLED_ShowChar(X, Y, ch, FontSize);
+        X += FontSize;
+    }
+}
+
+void OLED_ShowField(uint8_t X, uint8_t Y, uint8_t Width, const char *Text, uint8_t FontSize)
+{
+    if (!Text) return;
+    for (uint8_t i = 0; i < Width && OLED_Fits(X, Y, 1, FontSize); ++i)
+    {
+        OLED_ShowChar(X, Y, *Text ? *Text++ : ' ', FontSize);
+        X += FontSize;
+    }
+}
+
+void OLED_Printf(uint8_t X, uint8_t Y, uint8_t FontSize, const char *Format, ...)
+{
+    char text[(OLED_WIDTH / OLED_6X8 + 1) * OLED_PAGES];
+    va_list args;
+    if (!Format || !OLED_Fits(X, Y, 1, FontSize)) return;
+    va_start(args, Format);
+    int length = vsnprintf(text, sizeof(text), Format, args);
+    va_end(args);
+    OLED_ShowString(X, Y, length < 0 ? "ERR" : text, FontSize);
+}
+
+void OLED_ShowBar(uint8_t X, uint8_t Y, uint8_t Width, uint8_t Percent, uint8_t FontSize)
+{
+    if (!OLED_Fits(X, Y, Width, FontSize)) return;
+    if (Percent > 100U) Percent = 100U;
+    uint8_t pixels = Width * FontSize;
+    uint8_t filled = ((pixels - 2) * Percent + 50) / 100;
+    for (uint8_t i = 0; i < pixels; ++i)
+    {
+        uint8_t solid = i <= filled || i == pixels - 1;
+        uint16_t bits = FontSize == OLED_6X8 ? (solid ? 0x7E : 0x42) : (solid ? 0x1FF8 : 0x1008);
+        OLED_WriteColumn(X + i, Y, OLED_FontHeight(FontSize), bits);
+    }
+}
+
+static void OLED_ShowOverflow(uint8_t X, uint8_t Y, uint8_t Length, uint8_t FontSize)
+{
+    for (uint8_t i = 0; i < Length; ++i)
+        OLED_ShowChar(X + i * FontSize, Y, '#', FontSize);
+}
+
+// 从最低位向左填数，十进制、十六进制和二进制共用。
+static void OLED_ShowInteger(uint8_t X, uint8_t Y, uint32_t Number, uint8_t Length,
+                             uint8_t Base, uint8_t FontSize)
+{
+    static const char digits[] = "0123456789ABCDEF";
+    char text[OLED_WIDTH / OLED_6X8 + 1];
+    if (!OLED_Fits(X, Y, Length, FontSize)) return;
+    text[Length] = '\0';
+    for (uint8_t i = Length; i > 0; --i)
+    {
+        text[i - 1] = digits[Number % Base];
+        Number /= Base;
+    }
+    if (Number) OLED_ShowOverflow(X, Y, Length, FontSize);
+    else OLED_ShowString(X, Y, text, FontSize);
+}
+
+void OLED_ShowNum(uint8_t X, uint8_t Y, uint32_t Number, uint8_t Length, uint8_t FontSize)
+{
+    OLED_ShowInteger(X, Y, Number, Length, 10, FontSize);
+}
+
+void OLED_ShowSignedNum(uint8_t X, uint8_t Y, int32_t Number, uint8_t Length, uint8_t FontSize)
+{
+    if (!Length || Length > 10 || !OLED_Fits(X, Y, Length + 1, FontSize)) return;
+    uint32_t value = Number < 0 ? 0U - (uint32_t)Number : (uint32_t)Number;
+    OLED_ShowChar(X, Y, Number < 0 ? '-' : '+', FontSize);
+    OLED_ShowNum(X + FontSize, Y, value, Length, FontSize);
+}
+
+void OLED_ShowHexNum(uint8_t X, uint8_t Y, uint32_t Number, uint8_t Length, uint8_t FontSize)
+{
+    OLED_ShowInteger(X, Y, Number, Length, 16, FontSize);
+}
+
+void OLED_ShowBinNum(uint8_t X, uint8_t Y, uint32_t Number, uint8_t Length, uint8_t FontSize)
+{
+    OLED_ShowInteger(X, Y, Number, Length, 2, FontSize);
+}
+
+static uint32_t OLED_Pow10(uint8_t Length)
+{
+    uint32_t result = 1;
+    while (Length--) result *= 10U;
+    return result;
+}
+
+// 返回包含符号、小数点在内的字符数。字段越界时不显示残缺数字。
+static uint8_t OLED_DecimalWidth(uint8_t X, uint8_t Y, uint8_t IntLength, uint8_t FraLength, uint8_t FontSize)
+{
+    if (!IntLength || IntLength > 10 || FraLength > 9) return 0;
+    uint8_t width = 1 + IntLength + (FraLength ? 1 + FraLength : 0);
+    return OLED_Fits(X, Y, width, FontSize) ? width : 0;
+}
+
+static void OLED_ShowDecimal(uint8_t X, uint8_t Y, uint32_t Integer, uint32_t Fraction,
+                             uint8_t Negative, uint8_t IntLength, uint8_t FraLength, uint8_t FontSize)
+{
+    if (IntLength < 10 && Integer >= OLED_Pow10(IntLength))
+    {
+        OLED_ShowOverflow(X, Y, OLED_DecimalWidth(X, Y, IntLength, FraLength, FontSize), FontSize);
+        return;
+    }
+    OLED_ShowChar(X, Y, Negative && (Integer || Fraction) ? '-' : '+', FontSize);
+    OLED_ShowNum(X + FontSize, Y, Integer, IntLength, FontSize);
+    if (FraLength)
+    {
+        X += (1 + IntLength) * FontSize;
+        OLED_ShowChar(X, Y, '.', FontSize);
+        OLED_ShowNum(X + FontSize, Y, Fraction, FraLength, FontSize);
+    }
+}
+
+void OLED_ShowFixedNum(uint8_t X, uint8_t Y, int32_t Scaled, uint8_t IntLength, uint8_t FraLength, uint8_t FontSize)
+{
+    if (!OLED_DecimalWidth(X, Y, IntLength, FraLength, FontSize)) return;
+    uint32_t scale = OLED_Pow10(FraLength);
+    uint32_t value = Scaled < 0 ? 0U - (uint32_t)Scaled : (uint32_t)Scaled;
+    OLED_ShowDecimal(X, Y, value / scale, value % scale, Scaled < 0, IntLength, FraLength, FontSize);
+}
+
+void OLED_ShowFloatNum(uint8_t X, uint8_t Y, double Number, uint8_t IntLength, uint8_t FraLength, uint8_t FontSize)
+{
+    uint8_t width = OLED_DecimalWidth(X, Y, IntLength, FraLength, FontSize);
+    if (!width) return;
+    double value = Number < 0 ? -Number : Number;
+    if (!(value < 4294967296.0))   // 排除非数、无穷大和超范围的数
+    {
+        OLED_ShowOverflow(X, Y, width, FontSize);
+        return;
+    }
+
+    uint32_t scale = OLED_Pow10(FraLength);
+    uint32_t integer = (uint32_t)value;
+    uint32_t fraction = (uint32_t)((value - integer) * scale + 0.5);
+    if (fraction >= scale)   // 例如 9.999 保留两位小数，进位到 10.00
+    {
+        if (integer == UINT32_MAX)
+        {
+            OLED_ShowOverflow(X, Y, width, FontSize);
+            return;
+        }
+        ++integer;
+        fraction = 0;
+    }
+    OLED_ShowDecimal(X, Y, integer, fraction, Number < 0, IntLength, FraLength, FontSize);
 }
 
 /**
@@ -296,5 +405,6 @@ void OLED_Init(void)
 	OLED_WriteCommand(0x14);
 
 	OLED_Clear();
+	OLED_Update();
 	OLED_WriteCommand(0xAF);	//开启显示
 }
