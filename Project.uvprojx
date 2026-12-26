@@ -341,7 +341,7 @@
               <MiscControls></MiscControls>
               <Define>USE_STDPERIPH_DRIVER</Define>
               <Undefine></Undefine>
-              <IncludePath>.\Start;.\Library;.\User;.\Hardware;.\System\Delay;.\System\Sys;.\System\Usart</IncludePath>
+              <IncludePath>.\Start;.\Library;.\User;.\Hardware;.\System\Delay;.\System\Sys;.\System\Usart;.\MotorFoc</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -705,6 +705,16 @@
               <FileType>5</FileType>
               <FilePath>.\Hardware\MT6816.h</FilePath>
             </File>
+            <File>
+              <FileName>Key.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Hardware\Key.c</FilePath>
+            </File>
+            <File>
+              <FileName>Key.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Hardware\Key.h</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -729,6 +739,41 @@
               <FileName>stm32f10x_it.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\User\stm32f10x_it.h</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>MotorFoc</GroupName>
+          <Files>
+            <File>
+              <FileName>Filtering.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\MotorFoc\Filtering.c</FilePath>
+            </File>
+            <File>
+              <FileName>Filtering.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\MotorFoc\Filtering.h</FilePath>
+            </File>
+            <File>
+              <FileName>PID.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\MotorFoc\PID.c</FilePath>
+            </File>
+            <File>
+              <FileName>PID.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\MotorFoc\PID.h</FilePath>
+            </File>
+            <File>
+              <FileName>EncoderMotion.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\MotorFoc\EncoderMotion.c</FilePath>
+            </File>
+            <File>
+              <FileName>EncoderMotion.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\MotorFoc\EncoderMotion.h</FilePath>
             </File>
           </Files>
         </Group>
